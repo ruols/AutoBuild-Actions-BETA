@@ -79,9 +79,12 @@ Firmware_Diy() {
 	AddPackage passwall2 Openwrt-Passwall openwrt-passwall2 main
 	AddPackage passwall-depends Openwrt-Passwall openwrt-passwall-packages main
 	AddPackage lucky gdy666 luci-app-lucky main
-	sed -i 's/^PKG_VERSION:=.*/PKG_VERSION:=3.8.1/' package/lucky/luci-app-lucky/lucky/Makefile
-	sed -i 's|^PKG_SOURCE:=.*|PKG_SOURCE:=lucky_$(PKG_VERSION)_Linux_$(LUCKY_ARCH)_wanji.tar.gz|' package/lucky/luci-app-lucky/lucky/Makefile
-	sed -i 's|^PKG_SOURCE_URL:=.*|PKG_SOURCE_URL:=https://release.66666.host/v$(PKG_VERSION)/$(PKG_VERSION)_wanji|' package/lucky/luci-app-lucky/lucky/Makefile
+	LUCKY_VER=$(curl -fsSL https://release.66666.host/ | grep -oE 'href="\./v3\.[0-9]+\.[0-9]+/"' | sed -E 's|.*v([0-9.]+)/"|\1|' | sort -V | tail -n 1)
+	if [ -n "${LUCKY_VER}" ]; then
+		sed -i "s/^PKG_VERSION:=.*/PKG_VERSION:=${LUCKY_VER}/" package/lucky/luci-app-lucky/lucky/Makefile
+		sed -i 's|^PKG_SOURCE:=.*|PKG_SOURCE:=lucky_$(PKG_VERSION)_Linux_$(LUCKY_ARCH)_wanji.tar.gz|' package/lucky/luci-app-lucky/lucky/Makefile
+		sed -i 's|^PKG_SOURCE_URL:=.*|PKG_SOURCE_URL:=https://release.66666.host/v$(PKG_VERSION)/$(PKG_VERSION)_wanji|' package/lucky/luci-app-lucky/lucky/Makefile
+	fi
 	AddPackage other WROIATE luci-app-socat main
 	
 	case "${OP_AUTHOR}/${OP_REPO}:${OP_BRANCH}" in
