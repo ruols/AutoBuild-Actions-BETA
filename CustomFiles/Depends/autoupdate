@@ -615,7 +615,7 @@ function ANALYZE_API() {
 	local API_Cache=${Tmp_Path}/API_Cache
 	if [[ $(CHECK_TIME ${API_Cache} 1) == false ]]
 	then
-		DOWNLOADER --path ${Tmp_Path} --file-name API_Cache --dl ${DL_DEPENDS[@]} --url "${Github_API}@@2" --no-url-name --timeout 10
+		DOWNLOADER --path ${Tmp_Path} --file-name API_Cache --dl ${DL_DEPENDS[@]} --url "${Github_API}@@1 ${Github_Release}/API@@2" --no-url-name --timeout 10
 		[[ ! $? == 0 || -z $(cat ${API_Cache} 2> /dev/null) ]] && {
 			ECHO r "Github API 请求错误,请检查网络后再试!"
 			exit 2
@@ -1069,7 +1069,7 @@ function DOWNLOADER() {
 		DL_Template="${DL_Downloader} --quiet --no-check-certificate --tries 1 --timeout 10 --read-timeout=30 -O"
 	;;
 	curl)
-		DL_Template="${DL_Downloader} --silent --insecure -L -k --connect-timeout 10 --speed-limit 10240 --speed-time 30 --retry 1 -o"
+		DL_Template="${DL_Downloader} -f --silent --insecure -L -k --connect-timeout 10 --speed-limit 10240 --speed-time 30 --retry 1 -o"
 	;;
 	uclient-fetch)
 		DL_Template="${DL_Downloader} --quiet --no-check-certificate -4 --timeout 10 -O"
