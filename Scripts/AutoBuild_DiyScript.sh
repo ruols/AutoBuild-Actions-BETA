@@ -78,7 +78,10 @@ Firmware_Diy() {
 	AddPackage passwall Openwrt-Passwall openwrt-passwall main
 	AddPackage passwall2 Openwrt-Passwall openwrt-passwall2 main
 	AddPackage passwall-depends Openwrt-Passwall openwrt-passwall-packages main
-	AddPackage lucky sirpdboy luci-app-lucky main
+	AddPackage lucky gdy666 luci-app-lucky main
+	sed -i 's/^PKG_VERSION:=.*/PKG_VERSION:=3.8.1/' package/lucky/luci-app-lucky/lucky/Makefile
+	sed -i 's|^PKG_SOURCE:=.*|PKG_SOURCE:=lucky_$(PKG_VERSION)_Linux_$(LUCKY_ARCH)_wanji.tar.gz|' package/lucky/luci-app-lucky/lucky/Makefile
+	sed -i 's|^PKG_SOURCE_URL:=.*|PKG_SOURCE_URL:=https://release.66666.host/v$(PKG_VERSION)/$(PKG_VERSION)_wanji|' package/lucky/luci-app-lucky/lucky/Makefile
 	AddPackage other WROIATE luci-app-socat main
 	
 	case "${OP_AUTHOR}/${OP_REPO}:${OP_BRANCH}" in
