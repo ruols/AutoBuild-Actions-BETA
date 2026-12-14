@@ -86,6 +86,10 @@ Firmware_Diy() {
 		sed -i 's|^PKG_SOURCE_URL:=.*|PKG_SOURCE_URL:=https://release.66666.host/v$(PKG_VERSION)/$(PKG_VERSION)_wanji|' package/lucky/luci-app-lucky/lucky/Makefile
 	fi
 	AddPackage other WROIATE luci-app-socat main
+	if [ -f "${CustomFiles}/Depends/autoupdate" ] && [ -d "package/other/AutoBuild-Packages/autoupdate/files/bin" ]; then
+		cp -f "${CustomFiles}/Depends/autoupdate" package/other/AutoBuild-Packages/autoupdate/files/bin/autoupdate
+		chmod +x package/other/AutoBuild-Packages/autoupdate/files/bin/autoupdate
+	fi
 	
 	case "${OP_AUTHOR}/${OP_REPO}:${OP_BRANCH}" in
 	coolsnowwolf/lede:master)
