@@ -468,6 +468,7 @@ function LOAD_VARIABLE() {
 	Firmware_Author="${Github##*com/}"
 	Github_Release="${Github}/releases/download/AutoUpdate"
 	Github_Raw="https://raw.githubusercontent.com/${Firmware_Author}/master"
+	Script_Url="${Github_Raw}/CustomFiles/Depends/autoupdate"
 	Github_API="https://api.github.com/repos/${Firmware_Author}/releases/latest"
 	Log_Full="${Log_Path}/${Log_File}"
 }
@@ -1468,8 +1469,7 @@ function AutoUpdate_Main() {
 			shift
 			case $1 in
 			[Cc]loud)
-				URL="$(Proxy_X ${Script_Url} G@@1 X@@1)"
-				DOWNLOADER --dl ${DL_DEPENDS[@]} --url ${URL} --path ${Tmp_Path} --print --type 临时程序 | grep -E -o "V[0-9].+"
+				DOWNLOADER --file-name autoupdate --no-url-name --dl ${DL_DEPENDS[@]} --url "${Script_Url}@@2" --path ${Tmp_Path} --print --timeout 10 | awk -F '=' '/^Version=/{print $2; exit}'
 			;;
 			*)
 				echo ${Version}
@@ -1479,7 +1479,7 @@ function AutoUpdate_Main() {
 		;;
 		-x)
 			shift
-			URL="$(Proxy_X ${Script_Url} X@@1 G@@1 F@@1)"
+			URL="${Script_Url}@@2"
 			[[ ${Custom_Path} ]] && Script_Path="${Custom_Path}"
 			[[ ${Custom_URL} ]] && URL="${Custom_URL}"
 			UPDATE_SCRIPT ${Script_Path} ${URL}
@@ -1532,7 +1532,7 @@ function KILL_PROCESS() {
 
 Script_Path="$(cd $(dirname $0) 2> /dev/null ; pwd 2> /dev/null)"
 Script_File="$0"
-Script_Url="https://raw.githubusercontent.com/Hyy2001X/AutoBuild-Packages/master/autoupdate/files/bin/autoupdate"
+Script_Url="https://raw.githubusercontent.com/ruols/AutoBuild-Actions-BETA/master/CustomFiles/Depends/autoupdate"
 
 Tmp_Path=/tmp/autoupdate
 Config_Path=/etc/autoupdate
