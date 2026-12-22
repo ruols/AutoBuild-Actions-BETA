@@ -307,7 +307,11 @@ PYEOF
 	case "${TARGET_PROFILE}" in
 	x86_64)
 		Copy ${CustomFiles}/Depends/cpuset ${BASE_FILES}/bin
-		ReleaseDL https://api.github.com/repos/nxtrace/NTrace-core/releases/latest nexttrace_linux_amd64 ${BASE_FILES}/bin nexttrace
+		mkdir -p ${BASE_FILES}/bin
+		wget --quiet --no-check-certificate --tries 5 --timeout 20 \
+			https://github.com/nxtrace/NTrace-core/releases/latest/download/nexttrace_linux_amd64 \
+			-O ${BASE_FILES}/bin/nexttrace
+		chmod +x ${BASE_FILES}/bin/nexttrace
 
 		wstunnel_version="9.2.3"
 		
