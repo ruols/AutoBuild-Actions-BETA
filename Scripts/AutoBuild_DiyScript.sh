@@ -77,6 +77,31 @@ Firmware_Diy() {
 	AddPackage other UnblockNeteaseMusic luci-app-unblockneteasemusic master
 	AddPackage passwall Openwrt-Passwall openwrt-passwall main
 	AddPackage passwall2 Openwrt-Passwall openwrt-passwall2 main
+	PW2_SUB_LUA="package/passwall2/openwrt-passwall2/luci-app-passwall2/root/usr/share/passwall2/subscribe.lua"
+	if [ -f "${PW2_SUB_LUA}" ] && ! grep -q "result\.hysteria2_hop_interval" "${PW2_SUB_LUA}"; then
+		python3 - "${PW2_SUB_LUA}" << 'PYEOF'
+import re, sys
+path = sys.argv[1]
+with open(path, 'r', encoding='utf-8') as f:
+    text = f.read()
+
+pattern = re.compile(r'^([ \t]*)result\.hysteria2_hop = params\.mport[ \t]*$', re.M)
+matches = pattern.findall(text)
+if len(matches) == 1:
+    indent = matches[0]
+    text = pattern.sub(
+        f'{indent}result.hysteria2_hop = params.mport\n'
+        f'{indent}result.hysteria2_hop_interval = params.hopinterval or params["hop-interval"] or params.hop_interval',
+        text,
+        count=1,
+    )
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(text)
+    print(f"Patched {path} to parse hysteria2_hop_interval")
+else:
+    print(f"WARNING: expected 1 hysteria2_hop anchor in {path}, found {len(matches)}; skipping patch")
+PYEOF
+	fi
 	AddPackage passwall-depends Openwrt-Passwall openwrt-passwall-packages main
 	AddPackage lucky gdy666 luci-app-lucky main
 	LUCKY_VER=$(curl -fsSL https://release.66666.host/ | grep -oE 'href="\./v3\.[0-9]+\.[0-9]+/"' | sed -E 's|.*v([0-9.]+)/"|\1|' | sort -V | tail -n 1)
