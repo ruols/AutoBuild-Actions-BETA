@@ -203,6 +203,42 @@ EOF
 
 				Copy ${CustomFiles}/speedtest ${BASE_FILES}/usr/bin
 				chmod +x ${BASE_FILES}/usr/bin/speedtest
+
+				# 在编译 tailscale 时一并编译并安装 derper 到 /usr/sbin/derper（跟随 tailscale 版本）
+				if [ -f "feeds/packages/net/tailscale/Makefile" ] && ! grep -q 'GO_PKG_BUILD_BIN_DIR)/derper' feeds/packages/net/tailscale/Makefile; then
+					python3 - feeds/packages/net/tailscale/Makefile << 'PYEOF'
+import sys
+path = sys.argv[1]
+with open(path, 'r', encoding='utf-8') as f:
+    text = f.read()
+
+install_old = "\t$(INSTALL_BIN) $(GO_PKG_BUILD_BIN_DIR)/tailscaled $(1)/usr/sbin\n"
+install_new = (
+    "\t$(INSTALL_BIN) $(GO_PKG_BUILD_BIN_DIR)/tailscaled $(1)/usr/sbin\n"
+    "\t$(INSTALL_BIN) $(GO_PKG_BUILD_BIN_DIR)/derper $(1)/usr/sbin\n"
+)
+eval_old = "$(eval $(call BuildPackage,tailscale))"
+compile_block = (
+    "define Build/Compile\n"
+    "\t$(call GoPackage/Build/Compile)\n"
+    "\tcd $(PKG_BUILD_DIR) && \\\n"
+    "\t\t$(GO_PKG_VARS) \\\n"
+    "\t\tgo build -v -buildvcs=false -trimpath \\\n"
+    "\t\t-ldflags \"$(GO_PKG_CUSTOM_LDFLAGS) $(GO_PKG_DEFAULT_LDFLAGS)\" \\\n"
+    "\t\t-o $(GO_PKG_BUILD_BIN_DIR)/derper ./cmd/derper\n"
+    "endef\n\n"
+)
+
+if install_old not in text or eval_old not in text:
+    raise SystemExit("tailscale Makefile format changed, cannot patch derper build")
+
+text = text.replace(install_old, install_new, 1)
+text = text.replace(eval_old, compile_block + eval_old, 1)
+with open(path, 'w', encoding='utf-8') as f:
+    f.write(text)
+print("Patched feeds/packages/net/tailscale/Makefile to build and install derper")
+PYEOF
+				fi
 			;;
 			esac
 		;;
